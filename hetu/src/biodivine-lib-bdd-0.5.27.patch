@@ -1,0 +1,485 @@
+diff -ruN a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -58,6 +58,10 @@
+ [features]
+ default = []
+ serde = ["dep:serde"]
++or_fast_path = []
++apply_scratch = []
++dense_memo = ["apply_scratch"]
++fast_tables = ["dense_memo"]
+ 
+ [lib]
+ name = "biodivine_lib_bdd"
+diff -ruN a/src/_impl_bdd/_impl_boolean_ops.rs b/src/_impl_bdd/_impl_boolean_ops.rs
+--- a/src/_impl_bdd/_impl_boolean_ops.rs
++++ b/src/_impl_bdd/_impl_boolean_ops.rs
+@@ -53,9 +53,33 @@
+     /// Create a `Bdd` corresponding to the $\phi \lor \psi$ formula, where $\phi$ and $\psi$
+     /// are the two given `Bdd`s.
+     pub fn or(&self, right: &Bdd) -> Bdd {
++        #[cfg(feature = "or_fast_path")]
++        {
++            // Whole-BDD shortcuts. Inputs produced by this library are already in apply's
++            // DFS layout, so a clone is identical to what `apply` would rebuild.
++            if self.is_false() || right.is_true() {
++                return right.clone();
++            }
++            if right.is_false() || self.is_true() || self == right {
++                return self.clone();
++            }
++        }
+         apply(self, right, op_function::or)
+     }
+ 
++    /// Reference `or` that always runs the original apply (no fast path, no scratch reuse).
++    /// Used to check that the optimised `or` produces identical BDDs.
++    #[doc(hidden)]
++    pub fn or_reference(&self, right: &Bdd) -> Bdd {
++        apply_with_flip_fresh(self, right, None, None, None, op_function::or)
++    }
++
++    /// Reference `and`, see `or_reference`.
++    #[doc(hidden)]
++    pub fn and_reference(&self, right: &Bdd) -> Bdd {
++        apply_with_flip_fresh(self, right, None, None, None, op_function::and)
++    }
++
+     /// Create a `Bdd` corresponding to the $\phi \Rightarrow \psi$ formula, where $\phi$ and $\psi$
+     /// are the two given `Bdd`s.
+     pub fn imp(&self, right: &Bdd) -> Bdd {
+@@ -272,21 +296,378 @@
+     check_flip_bounds(num_vars, flip_left_if);
+     check_flip_bounds(num_vars, flip_right_if);
+     check_flip_bounds(num_vars, flip_out_if);
++
++    #[cfg(feature = "apply_scratch")]
++    {
++        let reused = APPLY_SCRATCH.with(|cell| {
++            // `try_borrow_mut` keeps this safe if apply is ever re-entered from `terminal_lookup`.
++            let mut scratch = cell.try_borrow_mut().ok()?;
++            let scratch = &mut *scratch;
++            let hint = left.size() + right.size();
++            scratch.existing.clear();
++            scratch.stack.clear();
++            scratch.existing.reserve(hint);
++            scratch.stack.reserve(hint);
++            #[cfg(feature = "dense_memo")]
++            {
++                if left.size() * right.size() <= DENSE_MEMO_LIMIT {
++                    scratch.dense.begin(left.size(), right.size());
++                    #[cfg(feature = "fast_tables")]
++                    {
++                        scratch.nodes.begin(hint);
++                        let result = apply_core(
++                            left,
++                            right,
++                            flip_left_if,
++                            flip_right_if,
++                            flip_out_if,
++                            &terminal_lookup,
++                            &mut scratch.nodes,
++                            &mut scratch.dense,
++                            &mut scratch.stack,
++                        );
++                        if scratch.nodes.slots.len() > SCRATCH_KEEP_LIMIT {
++                            scratch.nodes = GenNodeTable::new();
++                        }
++                        return Some(result);
++                    }
++                    #[allow(unreachable_code)]
++                    return Some(apply_core(
++                        left,
++                        right,
++                        flip_left_if,
++                        flip_right_if,
++                        flip_out_if,
++                        &terminal_lookup,
++                        &mut scratch.existing,
++                        &mut scratch.dense,
++                        &mut scratch.stack,
++                    ));
++                }
++            }
++            let ApplyScratch {
++                existing,
++                finished,
++                stack,
++                ..
++            } = scratch;
++            finished.clear();
++            finished.reserve(hint);
++            let result = apply_core(
++                left,
++                right,
++                flip_left_if,
++                flip_right_if,
++                flip_out_if,
++                &terminal_lookup,
++                existing,
++                finished,
++                stack,
++            );
++            // Do not keep huge tables alive forever after a single big operation.
++            if existing.capacity() > SCRATCH_KEEP_LIMIT {
++                *existing = HashMap::default();
++            }
++            if finished.capacity() > SCRATCH_KEEP_LIMIT {
++                *finished = HashMap::default();
++            }
++            if stack.capacity() > SCRATCH_KEEP_LIMIT {
++                *stack = Vec::new();
++            }
++            Some(result)
++        });
++        if let Some(result) = reused {
++            return result;
++        }
++    }
++
++    apply_with_flip_fresh(
++        left,
++        right,
++        flip_left_if,
++        flip_right_if,
++        flip_out_if,
++        terminal_lookup,
++    )
++}
++
++/// **(internal)** Table of nodes already present in the result of an apply operation.
++trait NodeTable {
++    fn get(&self, node: &BddNode) -> Option<BddPointer>;
++    fn insert(&mut self, node: BddNode, value: BddPointer);
++}
++
++impl NodeTable for HashMap<BddNode, BddPointer, FxBuildHasher> {
++    #[inline]
++    fn get(&self, node: &BddNode) -> Option<BddPointer> {
++        HashMap::get(self, node).copied()
++    }
++    #[inline]
++    fn insert(&mut self, node: BddNode, value: BddPointer) {
++        HashMap::insert(self, node, value);
++    }
++}
++
++/// **(internal)** Open-addressing node table with generation stamps: starting a new operation
++/// is O(1), no matter how large the table grew in an earlier one.
++#[cfg(feature = "fast_tables")]
++struct GenNodeTable {
++    slots: Vec<(u32, BddNode, u32)>,
++    generation: u32,
++    len: usize,
++}
++
++#[cfg(feature = "fast_tables")]
++impl GenNodeTable {
++    fn new() -> Self {
++        GenNodeTable {
++            slots: Vec::new(),
++            generation: 0,
++            len: 0,
++        }
++    }
++
++    fn begin(&mut self, hint: usize) {
++        let capacity = (hint * 2).next_power_of_two().max(64);
++        if self.slots.len() < capacity {
++            self.slots = vec![(0, BddNode::mk_zero(0), 0); capacity];
++            self.generation = 0;
++        }
++        self.generation = self.generation.wrapping_add(1);
++        if self.generation == 0 {
++            self.slots.iter_mut().for_each(|slot| slot.0 = 0);
++            self.generation = 1;
++        }
++        self.len = 0;
++    }
++
++    #[inline]
++    fn slot_of(&self, node: &BddNode) -> usize {
++        let key = (node.low_link.to_index() as u64) | ((node.high_link.to_index() as u64) << 32);
++        let key = key ^ (u64::from(node.var.0)).wrapping_mul(0xC2B2_AE3D_27D4_EB4F);
++        (key.wrapping_mul(0x9E37_79B9_7F4A_7C15) >> 32) as usize & (self.slots.len() - 1)
++    }
++
++    fn grow(&mut self) {
++        let generation = self.generation;
++        let new_len = self.slots.len() * 2;
++        let old = std::mem::replace(&mut self.slots, vec![(0, BddNode::mk_zero(0), 0); new_len]);
++        for (stamp, node, value) in old {
++            if stamp == generation {
++                let mut i = self.slot_of(&node);
++                while self.slots[i].0 == generation {
++                    i = (i + 1) & (self.slots.len() - 1);
++                }
++                self.slots[i] = (generation, node, value);
++            }
++        }
++    }
++}
++
++#[cfg(feature = "fast_tables")]
++impl NodeTable for GenNodeTable {
++    #[inline]
++    fn get(&self, node: &BddNode) -> Option<BddPointer> {
++        let mask = self.slots.len() - 1;
++        let mut i = self.slot_of(node);
++        loop {
++            let (stamp, key, value) = &self.slots[i];
++            if *stamp != self.generation {
++                return None;
++            }
++            if key == node {
++                return Some(BddPointer::from_index(*value as usize));
++            }
++            i = (i + 1) & mask;
++        }
++    }
++
++    fn insert(&mut self, node: BddNode, value: BddPointer) {
++        if (self.len + 1) * 2 > self.slots.len() {
++            self.grow();
++        }
++        let mask = self.slots.len() - 1;
++        let mut i = self.slot_of(&node);
++        while self.slots[i].0 == self.generation {
++            i = (i + 1) & mask;
++        }
++        self.slots[i] = (self.generation, node, value.to_index() as u32);
++        self.len += 1;
++    }
++}
++
++/// **(internal)** Memoization table of completed apply tasks.
++trait TaskMemo {
++    fn contains(&self, task: &Task) -> bool;
++    fn get(&self, task: &Task) -> Option<BddPointer>;
++    fn insert(&mut self, task: Task, value: BddPointer);
++}
++
++impl TaskMemo for HashMap<Task, BddPointer, FxBuildHasher> {
++    #[inline]
++    fn contains(&self, task: &Task) -> bool {
++        self.contains_key(task)
++    }
++    #[inline]
++    fn get(&self, task: &Task) -> Option<BddPointer> {
++        HashMap::get(self, task).copied()
++    }
++    #[inline]
++    fn insert(&mut self, task: Task, value: BddPointer) {
++        HashMap::insert(self, task, value);
++    }
++}
++
++/// **(internal)** Memo table indexed directly by `left * right_size + right`. Each slot carries
++/// the generation it was written in, so starting a new operation is O(1) instead of a clear.
++#[cfg(feature = "dense_memo")]
++struct DenseMemo {
++    slots: Vec<(u32, u32)>,
++    generation: u32,
++    width: usize,
++}
++
++#[cfg(feature = "dense_memo")]
++impl DenseMemo {
++    fn begin(&mut self, left_size: usize, right_size: usize) {
++        let needed = left_size * right_size;
++        if self.slots.len() < needed {
++            self.slots.resize(needed, (0, 0));
++        }
++        self.generation = self.generation.wrapping_add(1);
++        if self.generation == 0 {
++            self.slots.iter_mut().for_each(|slot| slot.0 = 0);
++            self.generation = 1;
++        }
++        self.width = right_size;
++    }
++
++    #[inline]
++    fn index(&self, task: &Task) -> usize {
++        task.left.to_index() * self.width + task.right.to_index()
++    }
++}
++
++#[cfg(feature = "dense_memo")]
++impl TaskMemo for DenseMemo {
++    #[inline]
++    fn contains(&self, task: &Task) -> bool {
++        self.slots[self.index(task)].0 == self.generation
++    }
++    #[inline]
++    fn get(&self, task: &Task) -> Option<BddPointer> {
++        let (generation, value) = self.slots[self.index(task)];
++        (generation == self.generation).then(|| BddPointer::from_index(value as usize))
++    }
++    #[inline]
++    fn insert(&mut self, task: Task, value: BddPointer) {
++        let index = self.index(&task);
++        self.slots[index] = (self.generation, value.to_index() as u32);
++    }
++}
++
++/// **(internal)** Largest `left.size() * right.size()` for which `DenseMemo` is used
++/// (8 bytes per slot, so at most 8 MiB per thread).
++#[cfg(feature = "dense_memo")]
++const DENSE_MEMO_LIMIT: usize = 1 << 20;
++
++/// **(internal)** Temporary tables of `apply_core`, kept per thread so that they are allocated
++/// once instead of on every operation.
++#[cfg(feature = "apply_scratch")]
++struct ApplyScratch {
++    existing: HashMap<BddNode, BddPointer, FxBuildHasher>,
++    finished: HashMap<Task, BddPointer, FxBuildHasher>,
++    stack: Vec<Task>,
++    #[cfg(feature = "dense_memo")]
++    dense: DenseMemo,
++    #[cfg(feature = "fast_tables")]
++    nodes: GenNodeTable,
++}
++
++#[cfg(feature = "apply_scratch")]
++const SCRATCH_KEEP_LIMIT: usize = 1 << 20;
++
++#[cfg(feature = "apply_scratch")]
++thread_local! {
++    static APPLY_SCRATCH: std::cell::RefCell<ApplyScratch> =
++        std::cell::RefCell::new(ApplyScratch {
++            existing: HashMap::default(),
++            finished: HashMap::default(),
++            stack: Vec::new(),
++            #[cfg(feature = "dense_memo")]
++            dense: DenseMemo {
++                slots: Vec::new(),
++                generation: 0,
++                width: 0,
++            },
++            #[cfg(feature = "fast_tables")]
++            nodes: GenNodeTable::new(),
++        });
++}
++
++/// **(internal)** The original apply: allocates fresh tables for every call.
++fn apply_with_flip_fresh<T>(
++    left: &Bdd,
++    right: &Bdd,
++    flip_left_if: Option<BddVariable>,
++    flip_right_if: Option<BddVariable>,
++    flip_out_if: Option<BddVariable>,
++    terminal_lookup: T,
++) -> Bdd
++where
++    T: Fn(Option<bool>, Option<bool>) -> Option<bool>,
++{
++    let capacity = max(left.size(), right.size());
++    let mut existing: HashMap<BddNode, BddPointer, FxBuildHasher> =
++        HashMap::with_capacity_and_hasher(capacity, FxBuildHasher::default());
++    let mut finished: HashMap<Task, BddPointer, FxBuildHasher> =
++        HashMap::with_capacity_and_hasher(capacity, FxBuildHasher::default());
++    let mut stack: Vec<Task> = Vec::with_capacity(capacity);
++    apply_core(
++        left,
++        right,
++        flip_left_if,
++        flip_right_if,
++        flip_out_if,
++        &terminal_lookup,
++        &mut existing,
++        &mut finished,
++        &mut stack,
++    )
++}
++
++/// **(internal)** Body of `apply_with_flip`. The three tables must be empty on entry.
++#[allow(clippy::too_many_arguments)]
++fn apply_core<T, M, E>(
++    left: &Bdd,
++    right: &Bdd,
++    flip_left_if: Option<BddVariable>,
++    flip_right_if: Option<BddVariable>,
++    flip_out_if: Option<BddVariable>,
++    terminal_lookup: &T,
++    existing: &mut E,
++    finished: &mut M,
++    stack: &mut Vec<Task>,
++) -> Bdd
++where
++    T: Fn(Option<bool>, Option<bool>) -> Option<bool>,
++    M: TaskMemo,
++    E: NodeTable,
++{
++    let num_vars = left.num_vars();
+     // Result holds the new BDD we are computing. Initially, `0` and `1` nodes are present. We
+     // remember if the result is `false` or not (`is_not_empty`). If it is, we just provide
+     // a `false` BDD instead of the result. This is easier than explicitly adding `1` later.
+     let mut result: Bdd = Bdd::mk_true(num_vars);
++
+     let mut is_not_empty = false;
+ 
+     // Every node in `result` is inserted into `existing` - this ensures we have no duplicates.
+-    let mut existing: HashMap<BddNode, BddPointer, FxBuildHasher> =
+-        HashMap::with_capacity_and_hasher(max(left.size(), right.size()), FxBuildHasher::default());
+     existing.insert(BddNode::mk_zero(num_vars), BddPointer::zero());
+     existing.insert(BddNode::mk_one(num_vars), BddPointer::one());
+ 
+     // `stack` is used to explore the two BDDs "side by side" in DFS-like manner. Each task
+     // on the stack is a pair of nodes that needs to be fully processed before we are finished.
+-    let mut stack: Vec<Task> = Vec::with_capacity(max(left.size(), right.size()));
+     stack.push(Task {
+         left: left.root_pointer(),
+         right: right.root_pointer(),
+@@ -294,11 +675,8 @@
+ 
+     // `finished` is a memoization cache of tasks which are already completed, since the same
+     // combination of nodes can be often explored multiple times.
+-    let mut finished: HashMap<Task, BddPointer, FxBuildHasher> =
+-        HashMap::with_capacity_and_hasher(max(left.size(), right.size()), FxBuildHasher::default());
+-
+     while let Some(on_stack) = stack.last() {
+-        if finished.contains_key(on_stack) {
++        if finished.contains(on_stack) {
+             stack.pop();
+         } else {
+             // skip finished tasks
+@@ -338,10 +716,10 @@
+             // Try to solve the tasks using terminal lookup table or from cache.
+             let new_low = terminal_lookup(l_low.as_bool(), r_low.as_bool())
+                 .map(BddPointer::from_bool)
+-                .or_else(|| finished.get(&comp_low).copied());
++                .or_else(|| finished.get(&comp_low));
+             let new_high = terminal_lookup(l_high.as_bool(), r_high.as_bool())
+                 .map(BddPointer::from_bool)
+-                .or_else(|| finished.get(&comp_high).copied());
++                .or_else(|| finished.get(&comp_high));
+ 
+             // If both values are computed, mark this task as resolved.
+             if let (Some(new_low), Some(new_high)) = (new_low, new_high) {
+@@ -361,9 +739,15 @@
+                     };
+                     if let Some(index) = existing.get(&node) {
+                         // Node already exists, just make it a result of this computation.
+-                        finished.insert(*on_stack, *index);
++                        finished.insert(*on_stack, index);
+                     } else {
+                         // Node does not exist, it needs to be pushed to result.
++                        // Reserve once on the first real node (and shrink at the end) instead
++                        // of growing step by step; operations ending in `false` allocate nothing.
++                        #[cfg(feature = "fast_tables")]
++                        if result.0.len() == 2 {
++                            result.0.reserve(left.size() + right.size());
++                        }
+                         result.push_node(node);
+                         existing.insert(node, result.root_pointer());
+                         finished.insert(*on_stack, result.root_pointer());
+@@ -393,6 +777,8 @@
+     }
+ 
+     if is_not_empty {
++        #[cfg(feature = "fast_tables")]
++        result.0.shrink_to_fit();
+         result
+     } else {
+         Bdd::mk_false(num_vars)

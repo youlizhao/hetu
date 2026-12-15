@@ -1,0 +1,22 @@
+[package]
+name = "pdfs-pbfs"
+description = "PDFS and PBFS: path-enumeration baselines for HeTu's blackhole and loop detection"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+hetu = { path = "../hetu" }
+biodivine-lib-bdd.workspace = true
+clap.workspace = true
+mimalloc.workspace = true
+rayon.workspace = true
+
+[[bin]]
+name = "pdfs"
+path = "src/bin/pdfs.rs"
+
+[[bin]]
+name = "pbfs"
+path = "src/bin/pbfs.rs"

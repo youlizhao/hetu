@@ -1,0 +1,36 @@
+[package]
+name = "hetu"
+description = "HeTu: scalable parallel data-plane verification (NP-BDD encoding + NP-Net verification)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+default-run = "hetu"
+
+[dependencies]
+ahash.workspace = true
+biodivine-lib-bdd.workspace = true
+clap.workspace = true
+crossbeam.workspace = true
+dashmap.workspace = true
+fxhash.workspace = true
+hashbrown.workspace = true
+lazy_static.workspace = true
+memmap2.workspace = true
+mimalloc.workspace = true
+once_cell.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[[bin]]
+name = "hetu"
+path = "src/bin/hetu.rs"
+
+[[bin]]
+name = "hetu-wo-npbdd"
+path = "src/bin/hetu_wo_npbdd.rs"
+
+[[bin]]
+name = "hetu-wo-npnet"
+path = "src/bin/hetu_wo_npnet.rs"

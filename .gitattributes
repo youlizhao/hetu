@@ -1,0 +1,13 @@
+# The code is built and run on Linux: keep LF in the repository and in the
+# working tree, whatever core.autocrlf is set to on a Windows checkout.
+* text=auto eol=lf
+
+*.sh      text eol=lf
+*.rs      text eol=lf
+*.java    text eol=lf
+*.toml    text eol=lf
+*.patch   text eol=lf
+*.md      text eol=lf
+
+# Dataset FIB / topology files are plain text as well.
+datasets/** text eol=lf

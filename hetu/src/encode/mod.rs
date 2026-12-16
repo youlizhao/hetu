@@ -122,7 +122,12 @@ pub fn encode_dataset(
         devices.par_iter_mut().for_each(|(name, device)| {
             device.load_rules(&format!("{}/{}", routes_dir, name));
             device.sort_rules();
-            total_rules.fetch_add(device.rules().len() as u64, Ordering::Relaxed);
+            let dev_rules: u64 = device
+                .rules()
+                .iter()
+                .map(|r| r.forward_action().ports().len().max(1) as u64)
+                .sum();
+            total_rules.fetch_add(dev_rules, Ordering::Relaxed);
             encode_one(name, device);
             device.drop_rules();
             done.fetch_add(1, Ordering::Relaxed);

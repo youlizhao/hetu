@@ -29,6 +29,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Encodes every device's forwarding rules into per-port BDD predicates (longest-prefix-match
@@ -60,7 +61,7 @@ public final class Encoder {
     /** Counts reported for one dataset. */
     public static final class Result {
         public int devices;
-        public int rules;
+        public long rules;
         public int ports;
     }
 
@@ -107,7 +108,7 @@ public final class Encoder {
 
         AtomicInteger next = new AtomicInteger(0);
         AtomicInteger portSum = new AtomicInteger(0);
-        AtomicInteger ruleSum = new AtomicInteger(0);
+        AtomicLong ruleSum = new AtomicLong(0);
         runWorkers(workers, () -> {
             while (true) {
                 int i = next.getAndIncrement();
@@ -118,9 +119,9 @@ public final class Encoder {
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
-                int[] pc = encodeDevice(vs, vars, zero, allSpace, dev, common);
+                long[] pc = encodeDevice(vs, vars, zero, allSpace, dev, common);
                 dev.rules = new ArrayList<>();
-                portSum.addAndGet(pc[0]);
+                portSum.addAndGet((int) pc[0]);
                 ruleSum.addAndGet(pc[1]);
             }
         });
@@ -130,15 +131,15 @@ public final class Encoder {
         return out;
     }
 
-    /** Returns {number of ports with a predicate, number of rules}. */
-    private static int[] encodeDevice(
+    /** Returns {number of ports with a predicate, number of rules (counting each ECMP next hop)}. */
+    private static long[] encodeDevice(
             BddVariableSet vs, BddVariable[] vars, Bdd zero, Bdd allSpace, Device device, String common) {
-        if (device.rules.isEmpty()) return new int[]{0, 0};
+        if (device.rules.isEmpty()) return new long[]{0, 0};
         Bdd used = zero;
         Map<String, Bdd> portBdds = new HashMap<>();
-        int rules = 0;
+        long rules = 0;
         for (Rule rule : device.rules) {
-            rules++;
+            rules += Math.max(1, rule.ports.size());
             if (common.length() > 0 && rule.prefixLen != 0 && !rule.prefix.startsWith(common)) {
                 continue;
             }
@@ -153,7 +154,7 @@ public final class Encoder {
                 portBdds.put(port, (old == null ? zero : old).or(hit));
             }
         }
-        return new int[]{portBdds.size(), rules};
+        return new long[]{portBdds.size(), rules};
     }
 
     /** OR of all edge-host prefixes, reduced pairwise in parallel. */

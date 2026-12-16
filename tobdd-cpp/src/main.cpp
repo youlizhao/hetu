@@ -271,7 +271,9 @@ int main(int argc, char** argv) {
           auto it = topo_ports.find(dev);
           const auto& ports_in_topo = it == topo_ports.end() ? no_ports : it->second;
           auto rules = load_rules(base + "/routes/" + dev);
-          rule_sum += rules.size();
+          size_t dev_rules = 0;
+          for (const auto& r : rules) dev_rules += std::max<size_t>(1, r.ports.size());
+          rule_sum += dev_rules;
           nanobdd::Bdd used = nanobdd::bddFalse();
           std::unordered_map<std::string, nanobdd::Bdd> port_bdds;
           for (const auto& r : rules) {

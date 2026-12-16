@@ -197,7 +197,7 @@ runs need separate output directories.
 
 ## Running the FatTree4 example
 
-The bundled `datasets/fattree4` network contains 20 devices, 32 links (64 ports), and 380 rules.
+The bundled `datasets/fattree4` network (k=4 FatTree with ECMP) contains 20 devices, 32 links (64 ports), and 264 rules (160 prefix entries).
 
 ### All-pair reachability
 
@@ -242,7 +242,7 @@ prefixes) using Algorithm S5, including explicit
 each detected failure, traces its path, and identifies the matching FIB rules. Omit
 `--locate 1` for detection alone. With `--reach 1`, HeTu also traces reachable pairs (by
 default every source to the first destination by name); set, for example,
-`HETU_TRACE_PAIRS=edgei0i0:edgei0i1` to choose them.
+`HETU_TRACE_PAIRS=Node0:Node1` to choose them.
 
 | File in `results/` | Contents |
 | --- | --- |
@@ -255,7 +255,7 @@ Example row from `detect.csv`:
 
 ```csv
 src,has_blackhole,has_loop,bh_ipv4,loop_ipv4,bh_in_ep_ipv4,loop_in_ep_ipv4,bh_null_ipv4
-edgei0i0,0,0,0,0,0,0,0
+Node0,0,0,0,0,0,0,0
 ```
 
 FatTree4 has no default route and no `self->self` rules, so local delivery uses the
@@ -292,7 +292,7 @@ java -jar rustbdd-java/target/rustbdd-java.jar --data-dir datasets --dataset fat
 
 Compare the two Rust runs to isolate network-level memoization. Comparing the plain
 Rust and Java encoders also reflects differences in language and runtime. The Java
-encoder reports `Devices: 20, Rules: 380, Ports: 64`: the devices and rules of the input,
+encoder reports `Devices: 20, Rules: 264, Ports: 64`: the devices and rules of the input,
 and the ports that receive a non-empty predicate. These counts do not establish
 equivalence of the encoded predicates. `Encoder.java` encodes each device's rules in file
 order.
@@ -317,7 +317,7 @@ tobdd-cpp/build/tobdd-encoder --data-dir datasets --dataset fattree4 --output re
 
 ```text
 Dataset: fattree4
-Devices: 20, Rules: 380, Ports: 64
+Devices: 20, Rules: 264, Ports: 64
 Encoding: 0.002 s (threads=20)
 ```
 

@@ -1,102 +1,98 @@
 [
-    {
-        "prefix": "10.0.0.0",
-        "prefix_len": 24,
-        "host_name": "corei0"
-    },
-    {
-        "prefix": "10.0.1.0",
-        "prefix_len": 24,
-        "host_name": "aggri0i0"
-    },
-    {
-        "prefix": "10.0.2.0",
-        "prefix_len": 24,
-        "host_name": "aggri1i0"
-    },
-    {
-        "prefix": "10.0.3.0",
-        "prefix_len": 24,
-        "host_name": "aggri2i0"
-    },
-    {
-        "prefix": "10.0.4.0",
-        "prefix_len": 24,
-        "host_name": "aggri3i0"
-    },
-    {
-        "prefix": "10.0.5.0",
-        "prefix_len": 24,
-        "host_name": "corei1"
-    },
-    {
-        "prefix": "10.0.6.0",
-        "prefix_len": 24,
-        "host_name": "corei2"
-    },
-    {
-        "prefix": "10.0.7.0",
-        "prefix_len": 24,
-        "host_name": "aggri0i1"
-    },
-    {
-        "prefix": "10.0.8.0",
-        "prefix_len": 24,
-        "host_name": "aggri1i1"
-    },
-    {
-        "prefix": "10.0.9.0",
-        "prefix_len": 24,
-        "host_name": "aggri2i1"
-    },
-    {
-        "prefix": "10.0.10.0",
-        "prefix_len": 24,
-        "host_name": "aggri3i1"
-    },
-    {
-        "prefix": "10.0.11.0",
-        "prefix_len": 24,
-        "host_name": "corei3"
-    },
-    {
-        "prefix": "10.0.12.0",
-        "prefix_len": 24,
-        "host_name": "edgei0i0"
-    },
-    {
-        "prefix": "10.0.13.0",
-        "prefix_len": 24,
-        "host_name": "edgei0i1"
-    },
-    {
-        "prefix": "10.0.14.0",
-        "prefix_len": 24,
-        "host_name": "edgei1i0"
-    },
-    {
-        "prefix": "10.0.15.0",
-        "prefix_len": 24,
-        "host_name": "edgei1i1"
-    },
-    {
-        "prefix": "10.0.16.0",
-        "prefix_len": 24,
-        "host_name": "edgei2i0"
-    },
-    {
-        "prefix": "10.0.17.0",
-        "prefix_len": 24,
-        "host_name": "edgei2i1"
-    },
-    {
-        "prefix": "10.0.18.0",
-        "prefix_len": 24,
-        "host_name": "edgei3i0"
-    },
-    {
-        "prefix": "10.0.19.0",
-        "prefix_len": 24,
-        "host_name": "edgei3i1"
-    }
+  {
+    "prefix": "60.0.0.0",
+    "prefix_len": 31,
+    "host_name": "Node0",
+    "device_name": "20.0.0.1"
+  },
+  {
+    "prefix": "60.0.2.0",
+    "prefix_len": 31,
+    "host_name": "Node1",
+    "device_name": "20.0.0.3"
+  },
+  {
+    "prefix": "60.0.4.0",
+    "prefix_len": 31,
+    "host_name": "Node2",
+    "device_name": "20.0.0.5"
+  },
+  {
+    "prefix": "60.0.6.0",
+    "prefix_len": 31,
+    "host_name": "Node3",
+    "device_name": "20.0.0.7"
+  },
+  {
+    "prefix": "60.0.8.0",
+    "prefix_len": 31,
+    "host_name": "Node4",
+    "device_name": "20.0.0.9"
+  },
+  {
+    "prefix": "60.0.10.0",
+    "prefix_len": 31,
+    "host_name": "Node5",
+    "device_name": "20.0.0.11"
+  },
+  {
+    "prefix": "60.0.12.0",
+    "prefix_len": 31,
+    "host_name": "Node6",
+    "device_name": "20.0.0.13"
+  },
+  {
+    "prefix": "60.0.14.0",
+    "prefix_len": 31,
+    "host_name": "Node7",
+    "device_name": "20.0.0.15"
+  },
+  {
+    "prefix": "60.0.0.0",
+    "prefix_len": 31,
+    "host_name": "Node8",
+    "device_name": "20.0.0.17"
+  },
+  {
+    "prefix": "60.0.2.0",
+    "prefix_len": 31,
+    "host_name": "Node8",
+    "device_name": "20.0.0.17"
+  },
+  {
+    "prefix": "60.0.6.0",
+    "prefix_len": 31,
+    "host_name": "Node10",
+    "device_name": "20.0.0.21"
+  },
+  {
+    "prefix": "60.0.4.0",
+    "prefix_len": 31,
+    "host_name": "Node10",
+    "device_name": "20.0.0.21"
+  },
+  {
+    "prefix": "60.0.8.0",
+    "prefix_len": 31,
+    "host_name": "Node12",
+    "device_name": "20.0.0.25"
+  },
+  {
+    "prefix": "60.0.10.0",
+    "prefix_len": 31,
+    "host_name": "Node12",
+    "device_name": "20.0.0.25"
+  },
+  {
+    "prefix": "60.0.12.0",
+    "prefix_len": 31,
+    "host_name": "Node14",
+    "device_name": "20.0.0.29"
+  },
+  {
+    "prefix": "60.0.14.0",
+    "prefix_len": 31,
+    "host_name": "Node14",
+    "device_name": "20.0.0.29"
+  }
 ]

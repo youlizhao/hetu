@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DATA_DIR=/data K_LIST=48,80 THREADS=80 scripts/run_all_allpair.sh
+# DATA_DIR=/data K_LIST=40,80 THREADS=80 scripts/run_all_allpair.sh
 set -euo pipefail
 MODE=allpair
 DEFAULT_PROGRAMS='hetu hetu-wo-npbdd hetu-wo-npnet toponet-rust'

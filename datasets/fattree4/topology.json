@@ -1,194 +1,194 @@
 [
-    {
-        "dst_node": "corei0",
-        "dst_port": "corei0->aggri0i0",
-        "src_node": "aggri0i0",
-        "src_port": "aggri0i0->corei0"
-    },
-    {
-        "dst_node": "corei0",
-        "dst_port": "corei0->aggri1i0",
-        "src_node": "aggri1i0",
-        "src_port": "aggri1i0->corei0"
-    },
-    {
-        "dst_node": "corei0",
-        "dst_port": "corei0->aggri2i0",
-        "src_node": "aggri2i0",
-        "src_port": "aggri2i0->corei0"
-    },
-    {
-        "dst_node": "corei0",
-        "dst_port": "corei0->aggri3i0",
-        "src_node": "aggri3i0",
-        "src_port": "aggri3i0->corei0"
-    },
-    {
-        "dst_node": "corei1",
-        "dst_port": "corei1->aggri0i0",
-        "src_node": "aggri0i0",
-        "src_port": "aggri0i0->corei1"
-    },
-    {
-        "dst_node": "corei1",
-        "dst_port": "corei1->aggri1i0",
-        "src_node": "aggri1i0",
-        "src_port": "aggri1i0->corei1"
-    },
-    {
-        "dst_node": "corei1",
-        "dst_port": "corei1->aggri2i0",
-        "src_node": "aggri2i0",
-        "src_port": "aggri2i0->corei1"
-    },
-    {
-        "dst_node": "corei1",
-        "dst_port": "corei1->aggri3i0",
-        "src_node": "aggri3i0",
-        "src_port": "aggri3i0->corei1"
-    },
-    {
-        "dst_node": "corei2",
-        "dst_port": "corei2->aggri0i1",
-        "src_node": "aggri0i1",
-        "src_port": "aggri0i1->corei2"
-    },
-    {
-        "dst_node": "corei2",
-        "dst_port": "corei2->aggri1i1",
-        "src_node": "aggri1i1",
-        "src_port": "aggri1i1->corei2"
-    },
-    {
-        "dst_node": "corei2",
-        "dst_port": "corei2->aggri2i1",
-        "src_node": "aggri2i1",
-        "src_port": "aggri2i1->corei2"
-    },
-    {
-        "dst_node": "corei2",
-        "dst_port": "corei2->aggri3i1",
-        "src_node": "aggri3i1",
-        "src_port": "aggri3i1->corei2"
-    },
-    {
-        "dst_node": "corei3",
-        "dst_port": "corei3->aggri0i1",
-        "src_node": "aggri0i1",
-        "src_port": "aggri0i1->corei3"
-    },
-    {
-        "dst_node": "corei3",
-        "dst_port": "corei3->aggri1i1",
-        "src_node": "aggri1i1",
-        "src_port": "aggri1i1->corei3"
-    },
-    {
-        "dst_node": "corei3",
-        "dst_port": "corei3->aggri2i1",
-        "src_node": "aggri2i1",
-        "src_port": "aggri2i1->corei3"
-    },
-    {
-        "dst_node": "corei3",
-        "dst_port": "corei3->aggri3i1",
-        "src_node": "aggri3i1",
-        "src_port": "aggri3i1->corei3"
-    },
-    {
-        "dst_node": "aggri0i0",
-        "dst_port": "aggri0i0->edgei0i0",
-        "src_node": "edgei0i0",
-        "src_port": "edgei0i0->aggri0i0"
-    },
-    {
-        "dst_node": "aggri0i0",
-        "dst_port": "aggri0i0->edgei0i1",
-        "src_node": "edgei0i1",
-        "src_port": "edgei0i1->aggri0i0"
-    },
-    {
-        "dst_node": "aggri0i1",
-        "dst_port": "aggri0i1->edgei0i0",
-        "src_node": "edgei0i0",
-        "src_port": "edgei0i0->aggri0i1"
-    },
-    {
-        "dst_node": "aggri0i1",
-        "dst_port": "aggri0i1->edgei0i1",
-        "src_node": "edgei0i1",
-        "src_port": "edgei0i1->aggri0i1"
-    },
-    {
-        "dst_node": "aggri1i0",
-        "dst_port": "aggri1i0->edgei1i0",
-        "src_node": "edgei1i0",
-        "src_port": "edgei1i0->aggri1i0"
-    },
-    {
-        "dst_node": "aggri1i0",
-        "dst_port": "aggri1i0->edgei1i1",
-        "src_node": "edgei1i1",
-        "src_port": "edgei1i1->aggri1i0"
-    },
-    {
-        "dst_node": "aggri1i1",
-        "dst_port": "aggri1i1->edgei1i0",
-        "src_node": "edgei1i0",
-        "src_port": "edgei1i0->aggri1i1"
-    },
-    {
-        "dst_node": "aggri1i1",
-        "dst_port": "aggri1i1->edgei1i1",
-        "src_node": "edgei1i1",
-        "src_port": "edgei1i1->aggri1i1"
-    },
-    {
-        "dst_node": "aggri2i0",
-        "dst_port": "aggri2i0->edgei2i0",
-        "src_node": "edgei2i0",
-        "src_port": "edgei2i0->aggri2i0"
-    },
-    {
-        "dst_node": "aggri2i0",
-        "dst_port": "aggri2i0->edgei2i1",
-        "src_node": "edgei2i1",
-        "src_port": "edgei2i1->aggri2i0"
-    },
-    {
-        "dst_node": "aggri2i1",
-        "dst_port": "aggri2i1->edgei2i0",
-        "src_node": "edgei2i0",
-        "src_port": "edgei2i0->aggri2i1"
-    },
-    {
-        "dst_node": "aggri2i1",
-        "dst_port": "aggri2i1->edgei2i1",
-        "src_node": "edgei2i1",
-        "src_port": "edgei2i1->aggri2i1"
-    },
-    {
-        "dst_node": "aggri3i0",
-        "dst_port": "aggri3i0->edgei3i0",
-        "src_node": "edgei3i0",
-        "src_port": "edgei3i0->aggri3i0"
-    },
-    {
-        "dst_node": "aggri3i0",
-        "dst_port": "aggri3i0->edgei3i1",
-        "src_node": "edgei3i1",
-        "src_port": "edgei3i1->aggri3i0"
-    },
-    {
-        "dst_node": "aggri3i1",
-        "dst_port": "aggri3i1->edgei3i0",
-        "src_node": "edgei3i0",
-        "src_port": "edgei3i0->aggri3i1"
-    },
-    {
-        "dst_node": "aggri3i1",
-        "dst_port": "aggri3i1->edgei3i1",
-        "src_node": "edgei3i1",
-        "src_port": "edgei3i1->aggri3i1"
-    }
+  {
+      "dst_node": "Node8",
+      "dst_port": "Node8->Node0",
+      "src_node": "Node0",
+      "src_port": "Node0->Node8"
+  },
+  {
+      "dst_node": "Node8",
+      "dst_port": "Node8->Node1",
+      "src_node": "Node1",
+      "src_port": "Node1->Node8"
+  },
+  {
+      "dst_node": "Node9",
+      "dst_port": "Node9->Node0",
+      "src_node": "Node0",
+      "src_port": "Node0->Node9"
+  },
+  {
+      "dst_node": "Node9",
+      "dst_port": "Node9->Node1",
+      "src_node": "Node1",
+      "src_port": "Node1->Node9"
+  },
+  {
+      "dst_node": "Node10",
+      "dst_port": "Node10->Node2",
+      "src_node": "Node2",
+      "src_port": "Node2->Node10"
+  },
+  {
+      "dst_node": "Node10",
+      "dst_port": "Node10->Node3",
+      "src_node": "Node3",
+      "src_port": "Node3->Node10"
+  },
+  {
+      "dst_node": "Node11",
+      "dst_port": "Node11->Node2",
+      "src_node": "Node2",
+      "src_port": "Node2->Node11"
+  },
+  {
+      "dst_node": "Node11",
+      "dst_port": "Node11->Node3",
+      "src_node": "Node3",
+      "src_port": "Node3->Node11"
+  },
+  {
+      "dst_node": "Node12",
+      "dst_port": "Node12->Node4",
+      "src_node": "Node4",
+      "src_port": "Node4->Node12"
+  },
+  {
+      "dst_node": "Node12",
+      "dst_port": "Node12->Node5",
+      "src_node": "Node5",
+      "src_port": "Node5->Node12"
+  },
+  {
+      "dst_node": "Node13",
+      "dst_port": "Node13->Node4",
+      "src_node": "Node4",
+      "src_port": "Node4->Node13"
+  },
+  {
+      "dst_node": "Node13",
+      "dst_port": "Node13->Node5",
+      "src_node": "Node5",
+      "src_port": "Node5->Node13"
+  },
+  {
+      "dst_node": "Node14",
+      "dst_port": "Node14->Node6",
+      "src_node": "Node6",
+      "src_port": "Node6->Node14"
+  },
+  {
+      "dst_node": "Node14",
+      "dst_port": "Node14->Node7",
+      "src_node": "Node7",
+      "src_port": "Node7->Node14"
+  },
+  {
+      "dst_node": "Node15",
+      "dst_port": "Node15->Node6",
+      "src_node": "Node6",
+      "src_port": "Node6->Node15"
+  },
+  {
+      "dst_node": "Node15",
+      "dst_port": "Node15->Node7",
+      "src_node": "Node7",
+      "src_port": "Node7->Node15"
+  },
+  {
+      "dst_node": "Node16",
+      "dst_port": "Node16->Node8",
+      "src_node": "Node8",
+      "src_port": "Node8->Node16"
+  },
+  {
+      "dst_node": "Node16",
+      "dst_port": "Node16->Node10",
+      "src_node": "Node10",
+      "src_port": "Node10->Node16"
+  },
+  {
+      "dst_node": "Node16",
+      "dst_port": "Node16->Node12",
+      "src_node": "Node12",
+      "src_port": "Node12->Node16"
+  },
+  {
+      "dst_node": "Node16",
+      "dst_port": "Node16->Node14",
+      "src_node": "Node14",
+      "src_port": "Node14->Node16"
+  },
+  {
+      "dst_node": "Node17",
+      "dst_port": "Node17->Node8",
+      "src_node": "Node8",
+      "src_port": "Node8->Node17"
+  },
+  {
+      "dst_node": "Node17",
+      "dst_port": "Node17->Node10",
+      "src_node": "Node10",
+      "src_port": "Node10->Node17"
+  },
+  {
+      "dst_node": "Node17",
+      "dst_port": "Node17->Node12",
+      "src_node": "Node12",
+      "src_port": "Node12->Node17"
+  },
+  {
+      "dst_node": "Node17",
+      "dst_port": "Node17->Node14",
+      "src_node": "Node14",
+      "src_port": "Node14->Node17"
+  },
+  {
+      "dst_node": "Node18",
+      "dst_port": "Node18->Node9",
+      "src_node": "Node9",
+      "src_port": "Node9->Node18"
+  },
+  {
+      "dst_node": "Node18",
+      "dst_port": "Node18->Node11",
+      "src_node": "Node11",
+      "src_port": "Node11->Node18"
+  },
+  {
+      "dst_node": "Node18",
+      "dst_port": "Node18->Node13",
+      "src_node": "Node13",
+      "src_port": "Node13->Node18"
+  },
+  {
+      "dst_node": "Node18",
+      "dst_port": "Node18->Node15",
+      "src_node": "Node15",
+      "src_port": "Node15->Node18"
+  },
+  {
+      "dst_node": "Node19",
+      "dst_port": "Node19->Node9",
+      "src_node": "Node9",
+      "src_port": "Node9->Node19"
+  },
+  {
+      "dst_node": "Node19",
+      "dst_port": "Node19->Node11",
+      "src_node": "Node11",
+      "src_port": "Node11->Node19"
+  },
+  {
+      "dst_node": "Node19",
+      "dst_port": "Node19->Node13",
+      "src_node": "Node13",
+      "src_port": "Node13->Node19"
+  },
+  {
+      "dst_node": "Node19",
+      "dst_port": "Node19->Node15",
+      "src_node": "Node15",
+      "src_port": "Node15->Node19"
+  }
 ]

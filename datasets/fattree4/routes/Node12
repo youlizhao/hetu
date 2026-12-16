@@ -1,0 +1,96 @@
+[
+  {
+    "action": "ANY",
+    "prefix": "60.0.8.0",
+    "prefix_len": 31,
+    "nexthop_infs": [
+        "Node12->Node4"
+    ],
+    "devices": [
+        "20.0.0.25"
+    ]
+  },
+  {
+    "action": "ANY",
+    "prefix": "60.0.10.0",
+    "prefix_len": 31,
+    "nexthop_infs": [
+        "Node12->Node5"
+    ],
+    "devices": [
+        "20.0.0.25"
+    ]
+  },
+  {
+    "action": "ANY",
+    "prefix": "60.0.0.0",
+    "prefix_len": 31,
+    "nexthop_infs": [
+        "Node12->Node16",
+        "Node12->Node17"
+    ],
+    "devices": [
+        "20.0.0.25"
+    ]
+  },
+  {
+    "action": "ANY",
+    "prefix": "60.0.2.0",
+    "prefix_len": 31,
+    "nexthop_infs": [
+        "Node12->Node16",
+        "Node12->Node17"
+    ],
+    "devices": [
+        "20.0.0.25"
+    ]
+  },
+  {
+    "action": "ANY",
+    "prefix": "60.0.4.0",
+    "prefix_len": 31,
+    "nexthop_infs": [
+        "Node12->Node16",
+        "Node12->Node17"
+    ],
+    "devices": [
+        "20.0.0.25"
+    ]
+  },
+  {
+    "action": "ANY",
+    "prefix": "60.0.6.0",
+    "prefix_len": 31,
+    "nexthop_infs": [
+        "Node12->Node16",
+        "Node12->Node17"
+    ],
+    "devices": [
+        "20.0.0.25"
+    ]
+  },
+  {
+    "action": "ANY",
+    "prefix": "60.0.12.0",
+    "prefix_len": 31,
+    "nexthop_infs": [
+        "Node12->Node16",
+        "Node12->Node17"
+    ],
+    "devices": [
+        "20.0.0.25"
+    ]
+  },
+  {
+    "action": "ANY",
+    "prefix": "60.0.14.0",
+    "prefix_len": 31,
+    "nexthop_infs": [
+        "Node12->Node16",
+        "Node12->Node17"
+    ],
+    "devices": [
+        "20.0.0.25"
+    ]
+  }
+]

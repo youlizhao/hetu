@@ -7,7 +7,8 @@ for the directory layout, file formats, and examples.
 
 The paper uses datasets named `fattree<k>` (k-ary FatTree with ECMP). The `edge_devices`
 file lists the edge (ToR) switches, and only their entries in `packet_space.json` are used
-as destinations. In the bundled `fattree4`, every device owns one `/24` prefix.
+as destinations. In the bundled `fattree4`, every ToR switch (`Node0`–`Node7`) owns one
+`/31` prefix.
 
 The larger FatTree datasets are omitted due to space constraints. For instructions
 on generating them, see [sNetVeri repository](https://github.com/sngroup-xmu/sNetVeri.git).

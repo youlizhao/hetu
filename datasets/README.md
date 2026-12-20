@@ -11,7 +11,7 @@ as destinations. In the bundled `fattree4`, every ToR switch (`Node0`–`Node7`)
 `/31` prefix.
 
 The larger FatTree datasets are omitted due to space constraints. For instructions
-on generating them, see [sNetVeri repository](https://github.com/sngroup-xmu/sNetVeri.git).
+on generating them, see [sNetVeri repository](https://github.com/sngroup-xmu/sNetVeri/blob/main/FattreeGen/README.md).
 
 ## DCN
 
